@@ -603,8 +603,8 @@ h1 .dot.hop {
 
 /*
   Wide screens with the index script running: only the section picked in the index is
-  shown, centred top to bottom in the window. A section taller than the window starts
-  at the top and scrolls as usual.
+  shown, starting at the top of the column. A section taller than the window scrolls
+  inside the column.
 */
 @media (min-width: 961px) {
   /*
@@ -635,15 +635,74 @@ h1 .dot.hop {
     display: none;
   }
 
-  /* equal auto margins above and below split the spare height, which centres the section */
   .one-section .content > section {
-    margin: auto 0;
+    margin: 0;
     padding-bottom: clamp(1.5rem, 4vh, 3rem);
   }
 
   .one-section .content > section:focus {
     outline: none;
   }
+}
+
+/*
+  Previous / next section buttons: a small pair of chevrons at the bottom right of the
+  content column. Wide screens only; narrow screens just scroll the stacked sections.
+*/
+.stepper {
+  display: none;
+}
+
+@media (min-width: 961px) {
+  .one-section .stepper:not([hidden]) {
+    position: fixed;
+    /* close to the window's right edge; on very wide windows, just outside the page's edge */
+    right: max(1rem, calc((100vw - 1360px) / 2 - 1.5rem));
+    bottom: clamp(1rem, 4vh, 2rem);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.stepper svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stepper button:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.stepper button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 /*
@@ -735,7 +794,8 @@ h1 .dot.hop {
   .lede a,
   .links a,
   .work-links a,
-  .big-links a {
+  .big-links a,
+  .stepper button {
     transition: none;
   }
 }
