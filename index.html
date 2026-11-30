@@ -83,7 +83,6 @@
         <!-- the footer line sits here on wide screens; narrow screens show the one under the sections -->
         <div class="footer footer-side">
           <span>&#169; 2023-2026 srinivasaimandi</span>
-          <span>Learn. Progress. Prosper.</span>
         </div>
       </header>
 
@@ -255,9 +254,18 @@
 
         <footer class="footer footer-main">
           <span>&#169; 2023-2026 srinivasaimandi</span>
-          <span>Learn. Progress. Prosper.</span>
         </footer>
       </main>
+
+      <!-- previous / next section; shown only on wide screens with the script running -->
+      <nav class="stepper" aria-label="Previous and next section" hidden>
+        <button type="button" class="step-prev" aria-label="Previous section">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
+        </button>
+        <button type="button" class="step-next" aria-label="Next section">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+      </nav>
     </div>
 
     <script>
@@ -283,7 +291,13 @@
           return ids.indexOf(id) >= 0 ? id : ids[0];
         }
 
+        var stepper = document.querySelector(".stepper");
+        var prevBtn = stepper.querySelector(".step-prev");
+        var nextBtn = stepper.querySelector(".step-next");
+        var shownId = ids[0];
+
         function show(id) {
+          shownId = id;
           sections.forEach(function (section) {
             section.classList.toggle("is-shown", section.id === id);
           });
@@ -291,18 +305,55 @@
             if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true");
             else a.removeAttribute("aria-current");
           });
+          var i = ids.indexOf(id);
+          prevBtn.disabled = i <= 0;
+          nextBtn.disabled = i >= ids.length - 1;
+        }
+
+        function go(id) {
+          if (id !== fromHash()) history.pushState(null, "", "#" + id);
+          show(id);
+          content.scrollTop = 0;
+          document.getElementById(id).focus({ preventScroll: true });
+        }
+
+        // step = -1 for the previous section, +1 for the next; does nothing past either end
+        function step(by) {
+          var id = ids[ids.indexOf(shownId) + by];
+          if (id) go(id);
         }
 
         links.forEach(function (a) {
           a.addEventListener("click", function (event) {
             if (!wide.matches) return; // narrow screens: a normal jump down the page
             event.preventDefault();
-            var id = a.getAttribute("href").slice(1);
-            if (id !== fromHash()) history.pushState(null, "", "#" + id);
-            show(id);
-            content.scrollTop = 0;
-            document.getElementById(id).focus({ preventScroll: true });
+            go(a.getAttribute("href").slice(1));
           });
+        });
+
+        prevBtn.addEventListener("click", function () {
+          step(-1);
+        });
+        nextBtn.addEventListener("click", function () {
+          step(1);
+        });
+
+        // Arrow Up/Down and Page Up/Down: a section taller than the window scrolls first,
+        // and the key moves to the neighbouring section once its top or bottom is reached.
+        document.addEventListener("keydown", function (event) {
+          if (!wide.matches || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          var t = event.target;
+          if (t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
+          var down = event.key === "ArrowDown" || event.key === "PageDown";
+          var up = event.key === "ArrowUp" || event.key === "PageUp";
+          if (!down && !up) return;
+          event.preventDefault();
+          var amount = event.key.indexOf("Page") === 0 ? content.clientHeight * 0.85 : 60;
+          var atTop = content.scrollTop <= 0;
+          var atBottom = content.scrollTop + content.clientHeight >= content.scrollHeight - 1;
+          if (down && !atBottom) content.scrollBy({ top: amount });
+          else if (up && !atTop) content.scrollBy({ top: -amount });
+          else step(down ? 1 : -1);
         });
 
         // back/forward; other in-page links (such as the skip link) leave the view alone
@@ -312,6 +363,7 @@
         });
 
         document.documentElement.classList.add("one-section");
+        stepper.hidden = false;
         show(fromHash());
       })();
 
