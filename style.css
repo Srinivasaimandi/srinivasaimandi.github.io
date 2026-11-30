@@ -235,7 +235,7 @@ h1 .dot.hop {
   text-decoration-color: var(--accent);
 }
 
-/* the section index: number, a short line, then the name; the line grows for the section being read */
+/* the section index: number, a short line, then the name; the line grows for the section on show */
 .index {
   margin-top: auto;
   padding-top: clamp(1.25rem, 4vh, 2.5rem);
@@ -599,6 +599,72 @@ h1 .dot.hop {
   padding: 1.5rem 0 2.5rem;
   font-size: 0.85rem;
   color: var(--faint);
+}
+
+/*
+  Wide screens with the index script running: only the section picked in the index is
+  shown, centred top to bottom in the window. A section taller than the window starts
+  at the top and scrolls as usual.
+*/
+@media (min-width: 961px) {
+  /*
+    Both columns are exactly the window's height, so the page itself never scrolls:
+    the left panel stays fixed, and only a section taller than the window scrolls,
+    inside the right column.
+  */
+  .one-section .page {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .one-section .profile {
+    position: static;
+    align-self: stretch;
+    min-height: 0;
+    overflow-y: auto; /* only on very short windows, so nothing is cut off */
+  }
+
+  .one-section .content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .one-section .content > section:not(.is-shown) {
+    display: none;
+  }
+
+  /* equal auto margins above and below split the spare height, which centres the section */
+  .one-section .content > section {
+    margin: auto 0;
+    padding-bottom: clamp(1.5rem, 4vh, 3rem);
+  }
+
+  .one-section .content > section:focus {
+    outline: none;
+  }
+}
+
+/*
+  Wide screens: the footer line moves to the bottom of the profile column, under the
+  profile links. Narrow screens keep it at the end of the page.
+*/
+.footer-side {
+  margin-top: clamp(0.6rem, 1.5vh, 1rem);
+  padding: 0;
+}
+
+@media (min-width: 961px) {
+  .footer-main {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .footer-side {
+    display: none;
+  }
 }
 
 /*
