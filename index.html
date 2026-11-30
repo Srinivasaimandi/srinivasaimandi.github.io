@@ -80,6 +80,11 @@
           </li>
         </ul>
 
+        <!-- the footer line sits here on wide screens; narrow screens show the one under the sections -->
+        <div class="footer footer-side">
+          <span>&#169; 2023-2026 srinivasaimandi</span>
+          <span>Learn. Progress. Prosper.</span>
+        </div>
       </header>
 
       <!-- right column: the sections -->
@@ -248,7 +253,7 @@
           </ul>
         </section>
 
-        <footer class="footer">
+        <footer class="footer footer-main">
           <span>&#169; 2023-2026 srinivasaimandi</span>
           <span>Learn. Progress. Prosper.</span>
         </footer>
@@ -256,32 +261,58 @@
     </div>
 
     <script>
-      // Mark the index link for the section being read. Without this script
-      // (or in very old browsers) the index simply stays unmarked.
+      // Clicking a section in the index shows only that section on the right. The choice
+      // lives in the address (#career, #projects, ...), so links, reloads and the back
+      // button all land on the right section. The one-section view is wide screens only
+      // (see style.css); narrow screens hide the index and keep every section stacked.
+      // Without this script all sections simply stay on the page.
       (function () {
         var links = document.querySelectorAll(".index a");
-        if (!links.length || !("IntersectionObserver" in window)) return;
-        var byId = {};
+        var sections = document.querySelectorAll(".content > section[id]");
+        if (!links.length || !sections.length) return;
+        var content = document.getElementById("content");
+        var wide = window.matchMedia("(min-width: 961px)");
+        var ids = [];
+        sections.forEach(function (section) {
+          ids.push(section.id);
+          section.setAttribute("tabindex", "-1");
+        });
+
+        function fromHash() {
+          var id = location.hash.slice(1);
+          return ids.indexOf(id) >= 0 ? id : ids[0];
+        }
+
+        function show(id) {
+          sections.forEach(function (section) {
+            section.classList.toggle("is-shown", section.id === id);
+          });
+          links.forEach(function (a) {
+            if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true");
+            else a.removeAttribute("aria-current");
+          });
+        }
+
         links.forEach(function (a) {
-          byId[a.getAttribute("href").slice(1)] = a;
+          a.addEventListener("click", function (event) {
+            if (!wide.matches) return; // narrow screens: a normal jump down the page
+            event.preventDefault();
+            var id = a.getAttribute("href").slice(1);
+            if (id !== fromHash()) history.pushState(null, "", "#" + id);
+            show(id);
+            content.scrollTop = 0;
+            document.getElementById(id).focus({ preventScroll: true });
+          });
         });
-        var observer = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (entry) {
-              if (!entry.isIntersecting) return;
-              links.forEach(function (a) {
-                a.removeAttribute("aria-current");
-              });
-              var link = byId[entry.target.id];
-              if (link) link.setAttribute("aria-current", "true");
-            });
-          },
-          // a section counts as "being read" when it crosses the upper third of the screen
-          { rootMargin: "-30% 0px -60% 0px" }
-        );
-        document.querySelectorAll(".content > section[id]").forEach(function (section) {
-          observer.observe(section);
+
+        // back/forward; other in-page links (such as the skip link) leave the view alone
+        window.addEventListener("popstate", function () {
+          var id = location.hash.slice(1);
+          if (!id || ids.indexOf(id) >= 0) show(fromHash());
         });
+
+        document.documentElement.classList.add("one-section");
+        show(fromHash());
       })();
 
       // The full stop after the name is the theme switch: each click moves to the next
