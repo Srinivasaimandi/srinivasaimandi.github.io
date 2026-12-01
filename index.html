@@ -80,10 +80,6 @@
           </li>
         </ul>
 
-        <!-- the footer line sits here on wide screens; narrow screens show the one under the sections -->
-        <div class="footer footer-side">
-          <span>&#169; 2023-2026 srinivasaimandi</span>
-        </div>
       </header>
 
       <!-- right column: the sections -->
@@ -98,21 +94,66 @@
               <span class="years">2025 &ndash; now</span>
               <span class="company">QualityAI</span>
               <span class="job"><span class="sr-only">Current role: </span>Senior Specialist</span>
+              <div class="clients">
+                <span class="clients-label" aria-hidden="true">Clients</span>
+                <ul aria-label="Clients">
+                  <li>
+                    <span class="client-name">Claritev</span>
+                    <span class="client-domain"><span class="sr-only">Domain: </span>HealthCare</span>
+                    <span class="client-app"><span class="sr-only">, </span>Insurance app</span>
+                  </li>
+                  <li>
+                    <span class="client-name">Lululemon</span>
+                    <span class="client-domain"><span class="sr-only">Domain: </span>ECommerce</span>
+                    <span class="client-app"><span class="sr-only">, </span>B2B app</span>
+                  </li>
+                </ul>
+              </div>
             </li>
             <li>
               <span class="years">2022 &ndash; 2025</span>
               <span class="company">Matellio</span>
               <span class="job">Test Lead</span>
+              <div class="clients">
+                <span class="clients-label" aria-hidden="true">Client</span>
+                <ul aria-label="Client">
+                  <li>
+                    <span class="client-name">Spectralink</span>
+                    <span class="client-domain"><span class="sr-only">Domain: </span>HealthCare</span>
+                    <span class="client-app"><span class="sr-only">, </span>Android Devices app</span>
+                  </li>
+                </ul>
+              </div>
             </li>
             <li>
               <span class="years">2021 &ndash; 2022</span>
               <span class="company">Coforge</span>
               <span class="job">QA Consultant</span>
+              <div class="clients">
+                <span class="clients-label" aria-hidden="true">Client</span>
+                <ul aria-label="Client">
+                  <li>
+                    <span class="client-name">GE Digital</span>
+                    <span class="client-domain"><span class="sr-only">Domain: </span>Industrial Manufacturing</span>
+                    <span class="client-app"><span class="sr-only">, </span>MES app</span>
+                  </li>
+                </ul>
+              </div>
             </li>
             <li>
               <span class="years">2016 &ndash; 2021</span>
               <span class="company">ResMed Technology</span>
               <span class="job">SWE - QA 2</span>
+              <div class="clients">
+                <span class="clients-label" aria-hidden="true">In-house</span>
+                <ul aria-label="In-house">
+                  <li>
+                    <span class="client-name">ResMed</span>
+                    <span class="client-domain"><span class="sr-only">Domain: </span>HealthCare</span>
+                    <span class="client-app"><span class="sr-only">, </span>Post Acute Care app</span>
+                  </li>
+                </ul>
+              </div>
             </li>
           </ol>
         </section>
@@ -252,119 +293,39 @@
           </ul>
         </section>
 
-        <footer class="footer footer-main">
+        <footer class="footer">
           <span>&#169; 2023-2026 srinivasaimandi</span>
         </footer>
       </main>
-
-      <!-- previous / next section; shown only on wide screens with the script running -->
-      <nav class="stepper" aria-label="Previous and next section" hidden>
-        <button type="button" class="step-prev" aria-label="Previous section">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
-        </button>
-        <button type="button" class="step-next" aria-label="Next section">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-        </button>
-      </nav>
     </div>
 
     <script>
-      // Clicking a section in the index shows only that section on the right. The choice
-      // lives in the address (#career, #projects, ...), so links, reloads and the back
-      // button all land on the right section. The one-section view is wide screens only
-      // (see style.css); narrow screens hide the index and keep every section stacked.
-      // Without this script all sections simply stay on the page.
+      // Mark the index link for the section being read. Without this script
+      // (or in very old browsers) the index simply stays unmarked.
       (function () {
         var links = document.querySelectorAll(".index a");
-        var sections = document.querySelectorAll(".content > section[id]");
-        if (!links.length || !sections.length) return;
-        var content = document.getElementById("content");
-        var wide = window.matchMedia("(min-width: 961px)");
-        var ids = [];
-        sections.forEach(function (section) {
-          ids.push(section.id);
-          section.setAttribute("tabindex", "-1");
-        });
-
-        function fromHash() {
-          var id = location.hash.slice(1);
-          return ids.indexOf(id) >= 0 ? id : ids[0];
-        }
-
-        var stepper = document.querySelector(".stepper");
-        var prevBtn = stepper.querySelector(".step-prev");
-        var nextBtn = stepper.querySelector(".step-next");
-        var shownId = ids[0];
-
-        function show(id) {
-          shownId = id;
-          sections.forEach(function (section) {
-            section.classList.toggle("is-shown", section.id === id);
-          });
-          links.forEach(function (a) {
-            if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true");
-            else a.removeAttribute("aria-current");
-          });
-          var i = ids.indexOf(id);
-          prevBtn.disabled = i <= 0;
-          nextBtn.disabled = i >= ids.length - 1;
-        }
-
-        function go(id) {
-          if (id !== fromHash()) history.pushState(null, "", "#" + id);
-          show(id);
-          content.scrollTop = 0;
-          document.getElementById(id).focus({ preventScroll: true });
-        }
-
-        // step = -1 for the previous section, +1 for the next; does nothing past either end
-        function step(by) {
-          var id = ids[ids.indexOf(shownId) + by];
-          if (id) go(id);
-        }
-
+        if (!links.length || !("IntersectionObserver" in window)) return;
+        var byId = {};
         links.forEach(function (a) {
-          a.addEventListener("click", function (event) {
-            if (!wide.matches) return; // narrow screens: a normal jump down the page
-            event.preventDefault();
-            go(a.getAttribute("href").slice(1));
-          });
+          byId[a.getAttribute("href").slice(1)] = a;
         });
-
-        prevBtn.addEventListener("click", function () {
-          step(-1);
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              links.forEach(function (a) {
+                a.removeAttribute("aria-current");
+              });
+              var link = byId[entry.target.id];
+              if (link) link.setAttribute("aria-current", "true");
+            });
+          },
+          // a section counts as "being read" when it crosses the upper third of the screen
+          { rootMargin: "-30% 0px -60% 0px" }
+        );
+        document.querySelectorAll(".content > section[id]").forEach(function (section) {
+          observer.observe(section);
         });
-        nextBtn.addEventListener("click", function () {
-          step(1);
-        });
-
-        // Arrow Up/Down and Page Up/Down: a section taller than the window scrolls first,
-        // and the key moves to the neighbouring section once its top or bottom is reached.
-        document.addEventListener("keydown", function (event) {
-          if (!wide.matches || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-          var t = event.target;
-          if (t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
-          var down = event.key === "ArrowDown" || event.key === "PageDown";
-          var up = event.key === "ArrowUp" || event.key === "PageUp";
-          if (!down && !up) return;
-          event.preventDefault();
-          var amount = event.key.indexOf("Page") === 0 ? content.clientHeight * 0.85 : 60;
-          var atTop = content.scrollTop <= 0;
-          var atBottom = content.scrollTop + content.clientHeight >= content.scrollHeight - 1;
-          if (down && !atBottom) content.scrollBy({ top: amount });
-          else if (up && !atTop) content.scrollBy({ top: -amount });
-          else step(down ? 1 : -1);
-        });
-
-        // back/forward; other in-page links (such as the skip link) leave the view alone
-        window.addEventListener("popstate", function () {
-          var id = location.hash.slice(1);
-          if (!id || ids.indexOf(id) >= 0) show(fromHash());
-        });
-
-        document.documentElement.classList.add("one-section");
-        stepper.hidden = false;
-        show(fromHash());
       })();
 
       // The full stop after the name is the theme switch: each click moves to the next
