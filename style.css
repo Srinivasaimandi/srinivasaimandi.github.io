@@ -439,6 +439,15 @@ h1 .dot.hop {
   line-height: 1.2;
 }
 
+/* a former company name: small and quiet, after the current name */
+.ledger .formerly {
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  letter-spacing: 0;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
 .ledger .job {
   font-size: 0.95rem;
   color: var(--muted);
